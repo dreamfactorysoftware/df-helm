@@ -29,7 +29,10 @@ dreamfactory:
 
   # Request statistics for administrators and licence reports
   stats:
-    # Declared environment of this installation: production, non-production or unspecified
+    # Declared environment of this installation: production, non-production or unspecified. Aliases such as prod,
+    # live, dr, standby, dev, test, qa, uat, staging or sandbox are accepted (see the Request Statistics page of the
+    # DreamFactory docs); other values count as unspecified. Use the same value on every release that shares a
+    # system database.
     environment: unspecified
     # Before a pod stops, store the request statistics it has buffered (php artisan df:stats flush --all, at most
     # 15 seconds). Without a storage volume the buffer is lost with the pod.
