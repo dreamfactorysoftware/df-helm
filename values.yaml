@@ -24,6 +24,37 @@ dreamfactory:
     requests:
       cpu: 1
       memory: 1Gi
+  # Seconds a pod gets to finish in-flight requests and the preStop hook before it is stopped
+  terminationGracePeriodSeconds: 30
+
+  # Request statistics for administrators and licence reports
+  stats:
+    # Declared environment of this installation: production, non-production or unspecified
+    environment: unspecified
+    # Before a pod stops, store the request statistics it has buffered (php artisan df:stats flush --all).
+    # Without a storage volume the buffer is lost with the pod.
+    flushOnStop: true
+
+  mcp:
+    # URL the MCP daemons call DreamFactory back on. They run in the DreamFactory container, so the default is
+    # the pod's own nginx. Set to "" to leave the choice to df-mcp-server (see its README).
+    internalBaseUrl: "http://127.0.0.1"
+
+  scripting:
+    # Address DreamFactory scripts (Node.js, Python) use to call DreamFactory back. Empty: not set, and the
+    # default (APP_URL) applies.
+    internalBaseUrl: ""
+
+  persistence:
+    # Optional volume for /opt/dreamfactory/storage (logs, file service files, the request statistics buffer and
+    # journal). Off by default: storage then lives in the pod and is lost when the pod is replaced. With more
+    # than one replica the volume must support ReadWriteMany.
+    storage:
+      enabled: false
+      size: 5Gi
+      accessModes:
+        - ReadWriteMany
+      storageClass: ""
 
 mysql:
   image:

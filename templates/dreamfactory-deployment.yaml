@@ -14,6 +14,7 @@ spec:
       labels:
         app: {{ include "dreamfactory.fullname" . }}
     spec:
+      terminationGracePeriodSeconds: {{ .Values.dreamfactory.terminationGracePeriodSeconds | default 30 }}
       initContainers:
         - name: wait-for-mysql
           image: busybox
@@ -74,7 +75,33 @@ spec:
             {{- if .Values.dreamfactory.env.licensekey }}
             - name: DF_LICENSE_KEY
               value: {{ .Values.dreamfactory.env.licensekey }}
-            {{- end }}               
+            {{- end }}
+            {{- with .Values.dreamfactory.stats }}
+            {{- if .environment }}
+            - name: DF_STATS_ENVIRONMENT
+              value: {{ .environment | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.dreamfactory.mcp.internalBaseUrl }}
+            - name: MCP_INTERNAL_BASE_URL
+              value: {{ .Values.dreamfactory.mcp.internalBaseUrl | quote }}
+            {{- end }}
+            {{- if (.Values.dreamfactory.scripting).internalBaseUrl }}
+            - name: DF_SCRIPTING_INTERNAL_BASE_URL
+              value: {{ .Values.dreamfactory.scripting.internalBaseUrl | quote }}
+            {{- end }}
+          {{- if .Values.dreamfactory.stats.flushOnStop }}
+          lifecycle:
+            preStop:
+              exec:
+                # store the request statistics buffered in this pod; never blocks the shutdown on failure
+                command: ["sh", "-c", "cd /opt/dreamfactory && runuser -u www-data -- php artisan df:stats flush --all || true"]
+          {{- end }}
+          {{- if .Values.dreamfactory.persistence.storage.enabled }}
+          volumeMounts:
+            - name: storage
+              mountPath: /opt/dreamfactory/storage
+          {{- end }}
           readinessProbe:
             httpGet:
               path: /
@@ -87,4 +114,9 @@ spec:
               port: 80
             initialDelaySeconds: 15
             periodSeconds: 10
-
+      {{- if .Values.dreamfactory.persistence.storage.enabled }}
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: {{ include "dreamfactory.fullname" . }}-storage
+      {{- end }}

@@ -17,6 +17,7 @@ href="https://wiki.dreamfactory.com">Docs</a>
 * <a href="#prerequisites">Prerequisites</a>
 * <a href="#installation">Installation</a>
 * <a href="#app-key">Obtaining the APP Key</a>
+* <a href="#statistics">Request Statistics and Storage</a>
 * <a href="#documentation">Documentation</a>
 * <a href="#commercial">Commercial Licenses</a>
 * <a href="#feedback">Feedback</a>
@@ -183,6 +184,36 @@ After applying the configuration:
 ## Obtaining the APP Key value
 After you have spun up your DreamFactory instance, take the APP_KEY value from the `.env` file in `/opt/dreamfactory`. This can be done with the following command:<br>
 `kubectl exec -it <pod-name> -- env | grep APP_KEY`
+
+<a name="statistics"></a>
+## Request Statistics and Storage
+
+DreamFactory records request statistics for administrators and licence reports: per request the service, method,
+status and caller type, never request or response data. Each pod buffers them under
+`/opt/dreamfactory/storage/framework/stats` and stores them in the system database (MySQL), where administrators read
+them with `GET /api/v2/system/statistics` or `kubectl exec <pod-name> -- php /opt/dreamfactory/artisan df:stats show`.
+
+Chart settings (`values.yaml`):
+
+| Value | Default | Purpose |
+|-------|---------|---------|
+| `dreamfactory.stats.environment` | `unspecified` | declared environment of this installation: `production`, `non-production` or `unspecified` (`DF_STATS_ENVIRONMENT`) |
+| `dreamfactory.stats.flushOnStop` | `true` | a `preStop` hook runs `php artisan df:stats flush --all` as `www-data`, so a pod stores what it has buffered before it stops |
+| `dreamfactory.terminationGracePeriodSeconds` | `30` | time a pod gets for in-flight requests and the `preStop` hook |
+| `dreamfactory.mcp.internalBaseUrl` | `http://127.0.0.1` | URL the MCP daemons call DreamFactory back on (`MCP_INTERNAL_BASE_URL`); they run in the DreamFactory container. Set to `""` to leave the choice to df-mcp-server (see its README) |
+| `dreamfactory.scripting.internalBaseUrl` | `""` (not set) | address DreamFactory scripts use to call DreamFactory back (`DF_SCRIPTING_INTERNAL_BASE_URL`); when not set, `APP_URL` |
+| `dreamfactory.persistence.storage.enabled` | `false` | mount a PersistentVolumeClaim at `/opt/dreamfactory/storage` |
+| `dreamfactory.persistence.storage.size`, `.accessModes`, `.storageClass` | `5Gi`, `[ReadWriteMany]`, cluster default | size, access modes and storage class of that claim |
+
+Without a storage volume, `storage/` lives in the pod and is lost when the pod is replaced: logs, files of the local
+`files` service, and anything the `preStop` hook could not store in time (a pod that is killed without the hook, for
+example on node failure, loses up to the last few minutes of buffered statistics). The system database keeps
+everything already stored. To keep `storage/` across pod restarts, enable `dreamfactory.persistence.storage`; with
+`replicaCount` above 1 the storage class must support `ReadWriteMany` (for example NFS or a cloud file store). Do not
+point a file service at `storage/framework`.
+
+Other request statistics settings (`DF_STATS_*`, see the `.env-dist` of DreamFactory) can be added to the
+deployment's environment; the image copies them into `.env` on start.
 
 <a name="Uninstalling"></a>
 ## Uninstalling the pods
