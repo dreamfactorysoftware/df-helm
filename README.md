@@ -198,10 +198,10 @@ Chart settings (`values.yaml`):
 | Value | Default | Purpose |
 |-------|---------|---------|
 | `dreamfactory.stats.environment` | `unspecified` | declared environment of this installation: `production`, `non-production` or `unspecified` (`DF_STATS_ENVIRONMENT`) |
-| `dreamfactory.stats.flushOnStop` | `true` | a `preStop` hook runs `php artisan df:stats flush --all` as `www-data`, so a pod stores what it has buffered before it stops |
+| `dreamfactory.stats.flushOnStop` | `true` | a `preStop` hook runs `php artisan df:stats flush --all` as `www-data` (at most 15 seconds; nothing when `DF_STATS_ENABLED=false`), so a pod stores what it has buffered before it stops |
 | `dreamfactory.terminationGracePeriodSeconds` | `30` | time a pod gets for in-flight requests and the `preStop` hook |
 | `dreamfactory.mcp.internalBaseUrl` | `http://127.0.0.1` | URL the MCP daemons call DreamFactory back on (`MCP_INTERNAL_BASE_URL`); they run in the DreamFactory container. Set to `""` to leave the choice to df-mcp-server (see its README) |
-| `dreamfactory.scripting.internalBaseUrl` | `""` (not set) | address DreamFactory scripts use to call DreamFactory back (`DF_SCRIPTING_INTERNAL_BASE_URL`); when not set, `APP_URL` |
+| `dreamfactory.scripting.internalBaseUrl` | `http://127.0.0.1` | address DreamFactory scripts use to call DreamFactory back (`DF_SCRIPTING_INTERNAL_BASE_URL`); they run in the DreamFactory container. Set to `""` to leave the choice to df-script |
 | `dreamfactory.persistence.storage.enabled` | `false` | mount a PersistentVolumeClaim at `/opt/dreamfactory/storage` |
 | `dreamfactory.persistence.storage.size`, `.accessModes`, `.storageClass` | `5Gi`, `[ReadWriteMany]`, cluster default | size, access modes and storage class of that claim |
 

@@ -1,15 +1,16 @@
-{{- if .Values.dreamfactory.persistence.storage.enabled }}
+{{- $storage := (.Values.dreamfactory.persistence).storage | default dict }}
+{{- if $storage.enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: {{ include "dreamfactory.fullname" . }}-storage
 spec:
   accessModes:
-    {{- toYaml .Values.dreamfactory.persistence.storage.accessModes | nindent 4 }}
-  {{- with .Values.dreamfactory.persistence.storage.storageClass }}
+    {{- toYaml ($storage.accessModes | default (list "ReadWriteMany")) | nindent 4 }}
+  {{- with $storage.storageClass }}
   storageClassName: {{ . | quote }}
   {{- end }}
   resources:
     requests:
-      storage: {{ .Values.dreamfactory.persistence.storage.size }}
+      storage: {{ $storage.size | default "5Gi" }}
 {{- end }}

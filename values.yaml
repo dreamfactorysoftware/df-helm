@@ -31,8 +31,8 @@ dreamfactory:
   stats:
     # Declared environment of this installation: production, non-production or unspecified
     environment: unspecified
-    # Before a pod stops, store the request statistics it has buffered (php artisan df:stats flush --all).
-    # Without a storage volume the buffer is lost with the pod.
+    # Before a pod stops, store the request statistics it has buffered (php artisan df:stats flush --all, at most
+    # 15 seconds). Without a storage volume the buffer is lost with the pod.
     flushOnStop: true
 
   mcp:
@@ -41,9 +41,9 @@ dreamfactory:
     internalBaseUrl: "http://127.0.0.1"
 
   scripting:
-    # Address DreamFactory scripts (Node.js, Python) use to call DreamFactory back. Empty: not set, and the
-    # default (APP_URL) applies.
-    internalBaseUrl: ""
+    # Address DreamFactory scripts (Node.js, Python) use to call DreamFactory back. They run in the DreamFactory
+    # container, so the default is the pod's own nginx. Set to "" to leave the choice to df-script.
+    internalBaseUrl: "http://127.0.0.1"
 
   persistence:
     # Optional volume for /opt/dreamfactory/storage (logs, file service files, the request statistics buffer and

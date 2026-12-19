@@ -82,22 +82,23 @@ spec:
               value: {{ .environment | quote }}
             {{- end }}
             {{- end }}
-            {{- if .Values.dreamfactory.mcp.internalBaseUrl }}
+            {{- with (.Values.dreamfactory.mcp).internalBaseUrl }}
             - name: MCP_INTERNAL_BASE_URL
-              value: {{ .Values.dreamfactory.mcp.internalBaseUrl | quote }}
+              value: {{ . | quote }}
             {{- end }}
-            {{- if (.Values.dreamfactory.scripting).internalBaseUrl }}
+            {{- with (.Values.dreamfactory.scripting).internalBaseUrl }}
             - name: DF_SCRIPTING_INTERNAL_BASE_URL
-              value: {{ .Values.dreamfactory.scripting.internalBaseUrl | quote }}
+              value: {{ . | quote }}
             {{- end }}
-          {{- if .Values.dreamfactory.stats.flushOnStop }}
+          {{- if (.Values.dreamfactory.stats).flushOnStop }}
           lifecycle:
             preStop:
               exec:
-                # store the request statistics buffered in this pod; never blocks the shutdown on failure
-                command: ["sh", "-c", "cd /opt/dreamfactory && runuser -u www-data -- php artisan df:stats flush --all || true"]
+                # store the request statistics buffered in this pod: at most 15 seconds, never fails the shutdown
+                # (does nothing when DF_STATS_ENABLED=false)
+                command: ["sh", "-c", "cd /opt/dreamfactory && timeout -k 2 15 runuser -u www-data -- php artisan df:stats flush --all || true"]
           {{- end }}
-          {{- if .Values.dreamfactory.persistence.storage.enabled }}
+          {{- if ((.Values.dreamfactory.persistence).storage).enabled }}
           volumeMounts:
             - name: storage
               mountPath: /opt/dreamfactory/storage
@@ -114,7 +115,7 @@ spec:
               port: 80
             initialDelaySeconds: 15
             periodSeconds: 10
-      {{- if .Values.dreamfactory.persistence.storage.enabled }}
+      {{- if ((.Values.dreamfactory.persistence).storage).enabled }}
       volumes:
         - name: storage
           persistentVolumeClaim:
