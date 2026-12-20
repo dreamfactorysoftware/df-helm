@@ -77,13 +77,13 @@ spec:
               value: {{ .Values.dreamfactory.env.licensekey }}
             {{- end }}
             {{- with .Values.dreamfactory.stats }}
-            {{- if and (hasKey . "enabled") (eq (toString .enabled) "false") }}
-            - name: DF_STATS_ENABLED
-              value: "false"
-            {{- end }}
             {{- if .environment }}
             - name: DF_STATS_ENVIRONMENT
               value: {{ .environment | quote }}
+            {{- end }}
+            {{- if .proxy }}
+            - name: DF_STATS_PROXY
+              value: {{ .proxy | quote }}
             {{- end }}
             {{- end }}
             {{- with (.Values.dreamfactory.mcp).internalBaseUrl }}
@@ -99,7 +99,6 @@ spec:
             preStop:
               exec:
                 # store the request statistics buffered in this pod: at most 15 seconds, never fails the shutdown
-                # (does nothing when DF_STATS_ENABLED=false)
                 command: ["sh", "-c", "cd /opt/dreamfactory && timeout -k 2 15 runuser -u www-data -- php artisan df:stats flush --all || true"]
           {{- end }}
           {{- if ((.Values.dreamfactory.persistence).storage).enabled }}

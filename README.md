@@ -193,13 +193,27 @@ status and caller type, never request or response data. Each pod buffers them un
 `/opt/dreamfactory/storage/framework/stats` and stores them in the system database (MySQL), where administrators read
 them with `GET /api/v2/system/statistics` or `kubectl exec <pod-name> -- php /opt/dreamfactory/artisan df:stats show`.
 
+Once a day DreamFactory sends a licence report to DreamFactory (`https://updates.dreamfactory.com/stat-report/v1`):
+counts of requests and calls, keyed hashes instead of names, and facts about the environment, sealed so that only
+DreamFactory can open it. Request statistics and the report are always on; a blocked or slow network does not slow
+requests, and after a failed attempt the next one comes an hour later, then up to a day apart. A cluster without
+internet access keeps everything in the system database. Write the report and copy it out of the pod:
+
+```bash
+kubectl exec <pod-name> -- runuser -u www-data -- php /opt/dreamfactory/artisan df:stats export --sealed \
+  --out=/opt/dreamfactory/storage/app/licence-report.json
+kubectl cp <pod-name>:/opt/dreamfactory/storage/app/licence-report.json ./licence-report.json
+```
+
+and send the file to DreamFactory (support@dreamfactory.com or your DreamFactory contact).
+
 Chart settings (`values.yaml`):
 
 | Value | Default | Purpose |
 |-------|---------|---------|
-| `dreamfactory.stats.enabled` | `true` | `false` sets `DF_STATS_ENABLED=false`: request statistics record and store nothing and `df:stats` commands other than `status` do nothing (for troubleshooting; the gap shows as days without data) |
 | `dreamfactory.stats.environment` | `unspecified` | declared environment of this installation: `production`, `non-production` or `unspecified`, or an alias such as `prod`, `dr`, `dev`, `uat` or `staging` (`DF_STATS_ENVIRONMENT`; see the Request Statistics page of the DreamFactory docs) |
-| `dreamfactory.stats.flushOnStop` | `true` | a `preStop` hook runs `php artisan df:stats flush --all` as `www-data` (at most 15 seconds; nothing when `DF_STATS_ENABLED=false`), so a pod stores what it has buffered before it stops |
+| `dreamfactory.stats.flushOnStop` | `true` | a `preStop` hook runs `php artisan df:stats flush --all` as `www-data` (at most 15 seconds), so a pod stores what it has buffered before it stops |
+| `dreamfactory.stats.proxy` | `""` | proxy for the daily licence report (`DF_STATS_PROXY`), for example `http://proxy.corp:3128`; empty means a direct connection |
 | `dreamfactory.terminationGracePeriodSeconds` | `30` | time a pod gets for in-flight requests and the `preStop` hook |
 | `dreamfactory.mcp.internalBaseUrl` | `http://127.0.0.1` | URL the MCP daemons call DreamFactory back on (`MCP_INTERNAL_BASE_URL`); they run in the DreamFactory container. Set to `""` to leave the choice to df-mcp-server (see its README) |
 | `dreamfactory.scripting.internalBaseUrl` | `http://127.0.0.1` | address DreamFactory scripts use to call DreamFactory back (`DF_SCRIPTING_INTERNAL_BASE_URL`); they run in the DreamFactory container. Set to `""` to leave the choice to df-script |

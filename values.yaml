@@ -27,11 +27,9 @@ dreamfactory:
   # Seconds a pod gets to finish in-flight requests and the preStop hook before it is stopped
   terminationGracePeriodSeconds: 30
 
-  # Request statistics for administrators and licence reports
+  # Request statistics for administrators and licence reports. They are always recorded, and a daily licence report
+  # is sent to DreamFactory (see the README).
   stats:
-    # Record request statistics. false sets DF_STATS_ENABLED=false, which turns off recording, storing and every
-    # df:stats command except status; use it only for troubleshooting (the gap shows as days without data).
-    enabled: true
     # Declared environment of this installation: production, non-production or unspecified. Aliases such as prod,
     # live, dr, standby, dev, test, qa, uat, staging or sandbox are accepted (see the Request Statistics page of the
     # DreamFactory docs); other values count as unspecified. Use the same value on every release that shares a
@@ -40,6 +38,8 @@ dreamfactory:
     # Before a pod stops, store the request statistics it has buffered (php artisan df:stats flush --all, at most
     # 15 seconds). Without a storage volume the buffer is lost with the pod.
     flushOnStop: true
+    # Proxy for the daily licence report (DF_STATS_PROXY), for example http://proxy.corp:3128. Empty: direct.
+    proxy: ""
 
   mcp:
     # URL the MCP daemons call DreamFactory back on. They run in the DreamFactory container, so the default is
