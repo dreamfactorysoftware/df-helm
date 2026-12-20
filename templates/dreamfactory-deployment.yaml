@@ -77,6 +77,10 @@ spec:
               value: {{ .Values.dreamfactory.env.licensekey }}
             {{- end }}
             {{- with .Values.dreamfactory.stats }}
+            {{- if and (hasKey . "enabled") (eq (toString .enabled) "false") }}
+            - name: DF_STATS_ENABLED
+              value: "false"
+            {{- end }}
             {{- if .environment }}
             - name: DF_STATS_ENVIRONMENT
               value: {{ .environment | quote }}

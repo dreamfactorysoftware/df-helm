@@ -29,6 +29,9 @@ dreamfactory:
 
   # Request statistics for administrators and licence reports
   stats:
+    # Record request statistics. false sets DF_STATS_ENABLED=false, which turns off recording, storing and every
+    # df:stats command except status; use it only for troubleshooting (the gap shows as days without data).
+    enabled: true
     # Declared environment of this installation: production, non-production or unspecified. Aliases such as prod,
     # live, dr, standby, dev, test, qa, uat, staging or sandbox are accepted (see the Request Statistics page of the
     # DreamFactory docs); other values count as unspecified. Use the same value on every release that shares a
