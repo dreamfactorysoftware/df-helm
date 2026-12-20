@@ -197,7 +197,8 @@ Once a day DreamFactory sends a licence report to DreamFactory (`https://updates
 counts of requests and calls, keyed hashes instead of names, and facts about the environment, sealed so that only
 DreamFactory can open it. Request statistics and the report are always on; a blocked or slow network does not slow
 requests, and after a failed attempt the next one comes an hour later, then up to a day apart. A cluster without
-internet access keeps everything in the system database. Write the report and copy it out of the pod:
+internet access keeps everything in the system database. Write last month's report (add `--month=YYYY-MM` for
+another month) and copy it out of the pod:
 
 ```bash
 kubectl exec <pod-name> -- runuser -u www-data -- php /opt/dreamfactory/artisan df:stats export --sealed \
